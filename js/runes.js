@@ -1214,7 +1214,7 @@ function renderRuneRow(drop, luck, runesPerSec, packObj, bulk, opts = null) {
   if (etaSeconds.lt(3600)) {
     etaColorClass = "text-emerald-400";
   } else if (etaSeconds.lt(86400)) {
-    etaColorClass = "text-amber-300";
+    etaColorClass = "calc-result-orange";
   } else if (etaSeconds.lt(604800)) {
     etaColorClass = "text-orange-400";
   } else {
@@ -1236,7 +1236,7 @@ function renderRuneRow(drop, luck, runesPerSec, packObj, bulk, opts = null) {
       etaTitle += ` (Pity at ${formatGameNumber(info.pityCap)} opens)`;
     }
     etaCellHtml = `
-      <div class="text-center font-mono text-xs font-medium ${etaColorClass} truncate tabular-nums" title="${etaTitle}">
+      <div class="text-center text-xs font-semibold ${etaColorClass} calc-result-font truncate tabular-nums" title="${etaTitle}">
         ${etaText}
       </div>
     `;
@@ -1263,15 +1263,15 @@ function renderRuneRow(drop, luck, runesPerSec, packObj, bulk, opts = null) {
       <div class="grid grid-cols-3 gap-1 text-center font-mono">
         <div class="rounded bg-[#101114] border border-[#282b33] px-1.5 py-0.5 min-w-0 flex flex-col items-center justify-center text-center" title="1% Lucky: ${p1Text}">
           <div class="text-[9px] text-[#6b7280] font-sans leading-tight">1%</div>
-          <div class="text-[11px] font-medium text-emerald-400 whitespace-nowrap">${p1Text}</div>
+          <div class="text-[11px] font-semibold text-emerald-400 calc-result-font whitespace-nowrap">${p1Text}</div>
         </div>
         <div class="rounded bg-[#101114] border border-[#282b33] px-1.5 py-0.5 min-w-0 flex flex-col items-center justify-center text-center" title="50% Median: ${p50Text}">
           <div class="text-[9px] text-[#6b7280] font-sans leading-tight">50%</div>
-          <div class="text-[11px] font-medium text-amber-300 whitespace-nowrap">${p50Text}</div>
+          <div class="text-[11px] font-semibold calc-result-orange whitespace-nowrap">${p50Text}</div>
         </div>
         <div class="rounded bg-[#101114] border border-[#282b33] px-1.5 py-0.5 min-w-0 flex flex-col items-center justify-center text-center" title="99% Unlucky: ${p99Text}${isNoob ? " (2× Pity Cap)" : ""}">
           <div class="text-[9px] text-[#6b7280] font-sans leading-tight">99%</div>
-          <div class="text-[11px] font-medium text-red-400 whitespace-nowrap">${p99Text}</div>
+          <div class="text-[11px] font-semibold text-red-400 calc-result-font whitespace-nowrap">${p99Text}</div>
         </div>
       </div>
     `;
@@ -3704,7 +3704,7 @@ function formatGuideEtaOrRate(etaSeconds, dropsPerSec) {
   }
   let colorClass = "text-emerald-400";
   if (etaSeconds.lt(3600)) colorClass = "text-emerald-400";
-  else if (etaSeconds.lt(86400)) colorClass = "text-amber-300";
+  else if (etaSeconds.lt(86400)) colorClass = "calc-result-orange";
   else if (etaSeconds.lt(604800)) colorClass = "text-orange-400";
   else colorClass = "text-red-400";
   const text = formatEta(etaSeconds);

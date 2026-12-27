@@ -907,15 +907,6 @@ html.light .picker-sheet {
   cursor: pointer;
 }
 
-html.light .view-rune-toggle-row {
-  background-color: #f8f9fb;
-  border-color: #d4dae3;
-}
-
-html.light .view-rune-toggle-row:hover {
-  border-color: #b5c0cf;
-}
-
 .chance-output-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -2159,9 +2150,7 @@ html[dir="rtl"] body {
 
 html[dir="rtl"] input[type="number"],
 html[dir="rtl"] input[type="range"],
-html[dir="rtl"] .font-mono,
-html[dir="rtl"] #treeViewport,
-html[dir="rtl"] #treeCanvas {
+html[dir="rtl"] .font-mono {
   direction: ltr;
 }
 
@@ -2402,12 +2391,90 @@ html.light .text-red-400 {
   image-rendering: auto;
 }
 
-html.light-theme .view-rune-inline-toggle {
-  background-color: var(--lt-inset) !important;
-  border-color: var(--lt-border) !important;
+html.light .view-rune-inline-toggle {
+  background-color: var(--bg-input) !important;
+  border-color: var(--border-subtle) !important;
 }
 
-html.light-theme #runeNotationToggle {
-  background-color: var(--lt-inset) !important;
-  border-color: var(--lt-border) !important;
+html.light #runeNotationToggle {
+  background-color: var(--bg-input) !important;
+  border-color: var(--border-subtle) !important;
+}
+
+/* =========================================================================
+   TARGETED INNER-BOX REMOVAL & CALCULATED RESULT TYPOGRAPHY
+   ========================================================================= */
+.field-card.no-inner-box,
+.field-card.no-inner-box:hover,
+.field-card.no-inner-box:focus-within,
+html.light .field-card.no-inner-box,
+html.light .field-card.no-inner-box:hover,
+html.light .field-card.no-inner-box:focus-within {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+.no-inner-box-container,
+html.light .no-inner-box-container {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+#combinedRunesList,
+#pinnedRunesList,
+html.light #combinedRunesList,
+html.light #pinnedRunesList {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+}
+
+#combinedRunesList .rune-pool-row,
+#pinnedRunesList .rune-pool-row,
+html.light #combinedRunesList .rune-pool-row,
+html.light #pinnedRunesList .rune-pool-row {
+  border: 0 !important;
+  border-radius: 0 !important;
+  margin: 0 !important;
+  background: transparent;
+  box-shadow: none !important;
+}
+
+.calc-result-font {
+  font-family: "Hanken Grotesk", "Inter", system-ui, sans-serif !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.calc-result-orange {
+  font-family: "Hanken Grotesk", "Inter", system-ui, sans-serif !important;
+  font-variant-numeric: tabular-nums;
+  color: #f58a18 !important;
+}
+
+html.light .calc-result-orange {
+  color: #b05200 !important;
+}
+
+/* Smooth auto-hide footer (shows at page bottom or on bottom-edge hover) */
+footer.auto-hide-footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  transform: translateY(100%);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.22s ease;
+}
+footer.auto-hide-footer.is-visible,
+footer.auto-hide-footer:focus-within {
+  transform: translateY(0);
+  opacity: 1;
+  pointer-events: auto;
 }

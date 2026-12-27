@@ -13,7 +13,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Hanken+Grotesk:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
     <script>
@@ -130,6 +130,31 @@
 
         <!-- Mode Switcher + Theme Toggle -->
         <div class="flex items-center justify-center gap-2">
+          <!-- Rune Number Notation Toggle (Rune Mode only, Sci starts at 1e100+) -->
+          <div
+            id="runeNotationToggle"
+            class="flex items-center justify-center gap-0.5 bg-[#101114] p-1 rounded border border-[#282b33]"
+            title="Switch between Suffix and Scientific Notation (1e100+)"
+            role="group"
+            aria-label="Number Notation"
+          >
+            <button
+              id="btnNotationAbbr"
+              type="button"
+              aria-pressed="true"
+              class="px-2 py-1 rounded text-[11px] font-medium text-center transition btn-primary"
+            >
+              Suffix
+            </button>
+            <button
+              id="btnNotationSci"
+              type="button"
+              aria-pressed="false"
+              class="px-2 py-1 rounded text-[11px] font-medium text-center transition text-[#9ca3af] hover:text-white"
+            >
+              1e100
+            </button>
+          </div>
           <div
             class="flex items-center justify-center gap-1 bg-[#101114] p-1 rounded border border-[#282b33]"
           >
@@ -153,31 +178,6 @@
               class="px-3 py-1 rounded text-xs font-medium text-center transition text-[#9ca3af] hover:text-white"
             >
               Other
-            </button>
-          </div>
-          <!-- Rune Number Notation Toggle (Rune Mode only, Sci starts at 1e100+) -->
-          <div
-            id="runeNotationToggle"
-            class="flex items-center justify-center gap-0.5 bg-[#101114] p-1 rounded border border-[#282b33]"
-            title="Switch between Abbreviations and Scientific Notation (1e100+)"
-            role="group"
-            aria-label="Number Notation"
-          >
-            <button
-              id="btnNotationAbbr"
-              type="button"
-              aria-pressed="true"
-              class="px-2 py-1 rounded text-[11px] font-medium text-center transition btn-primary"
-            >
-              Abbr
-            </button>
-            <button
-              id="btnNotationSci"
-              type="button"
-              aria-pressed="false"
-              class="px-2 py-1 rounded text-[11px] font-medium text-center transition text-[#9ca3af] hover:text-white"
-            >
-              1e100
             </button>
           </div>
           <div
@@ -267,7 +267,9 @@
     </header>
 
     <!-- Main Workspace -->
-    <main class="flex-1 max-w-full sm:max-w-[96%] w-full mx-auto px-4 py-4">
+    <main
+      class="flex-1 max-w-full sm:max-w-[96%] w-full mx-auto px-4 pt-4 pb-16"
+    >
       <!-- RUNE MODE LAYOUT -->
       <div
         id="runeModeGrid"
@@ -473,7 +475,7 @@
                 </div>
                 <div
                   id="statRunesPerSec"
-                  class="text-xs font-mono font-semibold text-amber-400 mt-0.5 tabular-nums text-center"
+                  class="text-xs font-semibold mt-0.5 tabular-nums text-center calc-result-orange"
                 >
                   20 /s
                 </div>
@@ -550,7 +552,7 @@
                   </div>
                   <div
                     id="statFbBoostedRunesPerSec"
-                    class="text-[11px] font-mono font-semibold text-amber-400 mt-0.5 tabular-nums truncate w-full"
+                    class="text-[11px] font-semibold mt-0.5 tabular-nums truncate w-full calc-result-orange"
                   >
                     20 /s
                   </div>
@@ -654,7 +656,7 @@
 
             <!-- Current & Target Level / Copies Inputs -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <div class="field-card">
+              <div class="field-card no-inner-box">
                 <label
                   id="chanceCalcCurrentLabel"
                   for="chanceCalcCurrentInput"
@@ -677,7 +679,7 @@
                 </div>
               </div>
 
-              <div class="field-card">
+              <div class="field-card no-inner-box">
                 <label
                   id="chanceCalcTargetLabel"
                   for="chanceCalcTargetInput"
@@ -723,7 +725,7 @@
                 </div>
                 <div
                   id="chanceCalcResult"
-                  class="text-sm sm:text-base font-mono font-semibold text-amber-400 tabular-nums text-center"
+                  class="text-sm sm:text-base font-bold tabular-nums text-center calc-result-orange"
                 >
                   —
                 </div>
@@ -830,7 +832,7 @@
 
             <!-- Custom Roll Amount -->
             <div
-              class="flex items-center gap-2 bg-[#101114] rounded px-2.5 py-1.5 border border-[#282b33]"
+              class="flex items-center gap-2 px-0 py-1.5 no-inner-box-container"
             >
               <span class="text-[11px] text-[#9ca3af] shrink-0"
                 >Roll Amount:</span
@@ -852,7 +854,7 @@
 
             <!-- Time Skip -->
             <div
-              class="flex flex-wrap items-center justify-center gap-2 bg-[#101114] rounded px-2.5 py-2 border border-[#282b33] text-center"
+              class="flex flex-wrap items-center justify-center gap-2 px-0 py-1.5 text-center no-inner-box-container"
             >
               <span class="text-xs text-[#9ca3af]">Fast-forward:</span>
               <div class="flex items-center justify-center gap-1.5">
@@ -890,27 +892,27 @@
             <!-- Telemetry Grid -->
             <div class="grid grid-cols-2 gap-2">
               <div
-                class="subpanel p-2.5 flex flex-col items-center justify-center text-center"
+                class="subpanel p-2.5 flex flex-col items-center justify-center text-center no-inner-box-container"
               >
                 <div class="text-[11px] text-[#6b7280] text-center">
                   Runes Opened
                 </div>
                 <div
                   id="simRunesOpened"
-                  class="text-sm font-mono font-semibold text-[#e6e8ec] mt-0.5 tabular-nums text-center"
+                  class="text-sm font-mono font-semibold text-[#e6e8ec] mt-0.5 tabular-nums text-center calc-result-font"
                 >
                   0
                 </div>
               </div>
               <div
-                class="subpanel p-2.5 flex flex-col items-center justify-center text-center"
+                class="subpanel p-2.5 flex flex-col items-center justify-center text-center no-inner-box-container"
               >
                 <div class="text-[11px] text-[#6b7280] text-center">
                   Simulated Time
                 </div>
                 <div
                   id="simTimeElapsed"
-                  class="text-sm font-mono font-semibold text-[#e6e8ec] mt-0.5 tabular-nums text-center"
+                  class="text-sm font-mono font-semibold text-[#e6e8ec] mt-0.5 tabular-nums text-center calc-result-font"
                 >
                   0s
                 </div>
@@ -918,9 +920,7 @@
             </div>
 
             <!-- All Rolled Runes Log -->
-            <div
-              class="bg-[#101114] border border-[#282b33] rounded p-3 text-center"
-            >
+            <div class="p-2 text-center no-inner-box-container">
               <div
                 class="flex flex-col items-center justify-center gap-0.5 mb-2.5 text-center"
               >
@@ -1098,7 +1098,7 @@
             <div id="farmGuideTabPanel" class="hidden space-y-2.5 text-left">
               <!-- Compact Smart Guide Controls -->
               <div
-                class="rounded-md bg-[#12141a] border border-[#282b33] px-3 py-2 space-y-2 text-center"
+                class="px-0 py-1.5 space-y-2 text-center no-inner-box-container"
               >
                 <!-- Row 1: Prestige + Smart RPS Window + Current Level Sync -->
                 <div
@@ -1213,12 +1213,10 @@
               </div>
 
               <!-- Smart Guide Results -->
-              <div
-                class="rounded-md bg-[#14161a] border border-[#282b33] overflow-hidden"
-              >
+              <div class="overflow-hidden no-inner-box-container">
                 <div
                   id="farmGuideListHeader"
-                  class="flex items-center justify-between px-3 py-2 border-b border-[#282b33] bg-[#101114] text-[11px] text-[#9ca3af]"
+                  class="flex items-center justify-between px-3 py-2 border-b border-[#282b33] bg-transparent text-[11px] text-[#9ca3af]"
                 >
                   <span
                     id="farmGuideOrderLabel"
@@ -1232,7 +1230,7 @@
                 <div id="farmGuideList" class="divide-y divide-[#22252c]"></div>
                 <div
                   id="farmGuidePagination"
-                  class="hidden flex items-center justify-center gap-2 px-3 py-2 border-t border-[#282b33] bg-[#101114] text-xs"
+                  class="hidden flex items-center justify-center gap-2 px-3 py-2 border-t border-[#282b33] bg-transparent text-xs"
                 >
                   <button
                     id="farmGuidePrevBtn"
@@ -1261,10 +1259,10 @@
             <div id="pinnedRunesTabPanel" class="hidden space-y-2.5 text-left">
               <div
                 id="pinnedRunesSection"
-                class="rounded-md bg-[#12141a] border border-[#282b33] overflow-hidden"
+                class="overflow-hidden no-inner-box-container"
               >
                 <div
-                  class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b border-[#282b33] bg-[#101114]"
+                  class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b border-[#282b33] bg-transparent"
                 >
                   <div class="flex items-center gap-1.5">
                     <svg
@@ -1301,7 +1299,7 @@
                 </div>
                 <div
                   id="pinnedRunesTableHeaders"
-                  class="hidden grid px-2.5 py-1.5 text-[11px] font-medium text-[#9ca3af] gap-2 items-center border-b border-[#282b33] bg-[#14161a] text-center"
+                  class="hidden grid px-2.5 py-1.5 text-[11px] font-medium text-[#9ca3af] gap-2 items-center border-b border-[#282b33] bg-transparent text-center"
                   style="
                     grid-template-columns:
                       76px minmax(0, 1.55fr) minmax(0, 1.15fr)
@@ -1387,7 +1385,7 @@
             <!-- Inputs Grid -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <!-- Sacrifice Rune Picker Trigger -->
-              <div class="field-card">
+              <div class="field-card no-inner-box">
                 <label
                   for="btnOpenSacrificePicker"
                   class="block text-[11px] font-medium text-[#9ca3af] mb-1.5 text-center"
@@ -1418,7 +1416,7 @@
               </div>
 
               <!-- Current Level -->
-              <div class="field-card">
+              <div class="field-card no-inner-box">
                 <label
                   id="sacrificeCurrLvlLabel"
                   for="sacrificeCurrentLvl"
@@ -1440,7 +1438,7 @@
               </div>
 
               <!-- Wanted Level -->
-              <div class="field-card">
+              <div class="field-card no-inner-box">
                 <label
                   id="sacrificeWantLvlLabel"
                   for="sacrificeWantedLvl"
@@ -1475,7 +1473,7 @@
               </div>
               <div
                 id="sacrificeEtaResult"
-                class="text-base sm:text-lg font-mono font-semibold text-amber-400 tabular-nums text-center"
+                class="text-base sm:text-lg font-bold tabular-nums text-center calc-result-orange"
               >
                 Forever
               </div>
@@ -1511,7 +1509,7 @@
             </div>
 
             <div class="space-y-2.5">
-              <div class="field-card">
+              <div class="field-card no-inner-box">
                 <div class="flex items-center justify-center gap-1.5 mb-1.5">
                   <input
                     id="prismModeNormalCheck"
@@ -1539,7 +1537,7 @@
                 </div>
               </div>
 
-              <div class="field-card">
+              <div class="field-card no-inner-box">
                 <div class="flex items-center justify-center gap-1.5 mb-1.5">
                   <input
                     id="prismModeWeekendCheck"
@@ -1570,7 +1568,7 @@
                 </div>
               </div>
 
-              <div class="field-card">
+              <div class="field-card no-inner-box">
                 <label
                   for="prismCycleLengthInput"
                   class="block text-[11px] font-medium text-[#9ca3af] mb-1.5 text-center"
@@ -1600,7 +1598,7 @@
                 </div>
                 <div
                   id="statPrismPerSec"
-                  class="text-xs font-mono font-semibold text-amber-400 mt-0.5 tabular-nums text-center"
+                  class="text-xs font-semibold mt-0.5 tabular-nums text-center calc-result-orange"
                 >
                   0 /s
                 </div>
@@ -1655,7 +1653,7 @@
             </div>
 
             <!-- Capsule Pack Selector -->
-            <div class="field-card">
+            <div class="field-card no-inner-box">
               <label
                 for="capsulePackSelect"
                 class="block text-[11px] font-medium text-[#9ca3af] mb-1.5 text-center"
@@ -1669,7 +1667,7 @@
 
             <!-- Capsule Bulk & Capsule Luck -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <div class="field-card">
+              <div class="field-card no-inner-box">
                 <label
                   for="capsuleBulkInput"
                   class="block text-[11px] font-medium text-[#9ca3af] mb-1.5 text-center"
@@ -1687,7 +1685,7 @@
                 </div>
               </div>
 
-              <div class="field-card">
+              <div class="field-card no-inner-box">
                 <label
                   for="capsuleLuckInput"
                   class="block text-[11px] font-medium text-[#9ca3af] mb-1.5 text-center"
@@ -1761,7 +1759,7 @@
                 </div>
                 <div
                   id="capsuleOpenRateStat"
-                  class="text-xs font-mono font-semibold text-amber-300 mt-0.5 tabular-nums"
+                  class="text-xs font-semibold mt-0.5 tabular-nums calc-result-orange"
                 >
                   12.77 /s
                 </div>
@@ -1865,7 +1863,7 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <!-- T1 Trial Chest -->
-              <div class="field-card">
+              <div class="field-card no-inner-box">
                 <label
                   for="t1ChestAmountInput"
                   class="block text-[11px] font-medium text-[#9ca3af] mb-1.5 text-center"
@@ -1890,7 +1888,7 @@
               </div>
 
               <!-- T2 Trial Chest -->
-              <div class="field-card">
+              <div class="field-card no-inner-box">
                 <label
                   for="t2ChestAmountInput"
                   class="block text-[11px] font-medium text-[#9ca3af] mb-1.5 text-center"
@@ -1915,7 +1913,7 @@
               </div>
 
               <!-- T3 Trial Chest -->
-              <div class="field-card">
+              <div class="field-card no-inner-box">
                 <label
                   for="t3ChestAmountInput"
                   class="block text-[11px] font-medium text-[#9ca3af] mb-1.5 text-center"
@@ -1940,7 +1938,7 @@
               </div>
 
               <!-- Normal Chest -->
-              <div class="field-card">
+              <div class="field-card no-inner-box">
                 <label
                   for="normalChestAmountInput"
                   class="block text-[11px] font-medium text-[#9ca3af] mb-1.5 text-center"
@@ -1965,7 +1963,7 @@
               </div>
 
               <!-- Golden Chest -->
-              <div class="field-card">
+              <div class="field-card no-inner-box">
                 <label
                   for="goldenChestAmountInput"
                   class="block text-[11px] font-medium text-[#9ca3af] mb-1.5 text-center"
@@ -1990,7 +1988,7 @@
               </div>
 
               <!-- Diamond Chest -->
-              <div class="field-card">
+              <div class="field-card no-inner-box">
                 <label
                   for="diamondChestAmountInput"
                   class="block text-[11px] font-medium text-[#9ca3af] mb-1.5 text-center"
@@ -2184,7 +2182,7 @@
               </div>
               <div
                 id="prismCalcGeneratedResult"
-                class="text-lg font-mono font-bold prism-glow tabular-nums text-center"
+                class="text-lg font-bold prism-glow tabular-nums text-center calc-result-font"
               >
                 36K Prism
               </div>
@@ -2224,7 +2222,7 @@
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <div class="field-card">
+              <div class="field-card no-inner-box">
                 <label
                   for="expeditionTimeInput"
                   class="block text-[11px] font-medium text-[#9ca3af] mb-1.5 text-center"
@@ -2246,7 +2244,7 @@
                   >
                 </div>
               </div>
-              <div class="field-card">
+              <div class="field-card no-inner-box">
                 <label
                   for="expeditionLuckInput"
                   class="block text-[11px] font-medium text-[#9ca3af] mb-1.5 text-center"
@@ -2887,7 +2885,7 @@
 
               <!-- Current & Target Level Inputs -->
               <div class="grid grid-cols-2 gap-2">
-                <div class="field-card">
+                <div class="field-card no-inner-box">
                   <label
                     for="masteryCurrentInput"
                     class="block text-[10px] font-medium text-[#9ca3af] mb-1 text-center"
@@ -2901,7 +2899,7 @@
                     class="w-full field-input px-2 py-1.5 text-xs font-mono text-center"
                   />
                 </div>
-                <div class="field-card">
+                <div class="field-card no-inner-box">
                   <label
                     id="masteryTargetLabel"
                     for="masteryTargetInput"
@@ -2953,9 +2951,10 @@
       <div id="treeHoverTooltip" class="tree-tooltip hidden text-center"></div>
     </main>
 
-    <!-- Pinned Bottom Bar / Footer -->
+    <!-- Auto-Hide Bottom Bar / Footer -->
     <footer
-      class="sticky bottom-0 z-30 py-2.5 border-t border-[#282b33] bg-[#15171c] mt-6"
+      id="appFooter"
+      class="auto-hide-footer py-2.5 border-t border-[#282b33] bg-[#15171c]"
     >
       <div
         class="max-w-full sm:max-w-[96%] mx-auto px-4 flex flex-wrap items-center justify-between gap-2 text-xs text-[#6b7280]"

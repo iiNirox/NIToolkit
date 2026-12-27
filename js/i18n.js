@@ -4265,7 +4265,7 @@
 
   const V7170_TERMS = {
     es: {
-      Abbr: "Abrev",
+      Suffix: "Sufijo",
       "Expedition Luck (×)": "Suerte de Expedición (×)",
       LUCK: "SUERTE",
       Mastery: "Maestría",
@@ -4278,13 +4278,13 @@
       "Estimated Actions Needed": "Acciones Estimadas Necesarias",
       "x2 Mastery Potion On": "Poción de Maestría x2 Activa",
       "Show Boosts": "Mostrar Mejoras",
-      "Switch between Abbreviations and Scientific Notation (1e100+)":
-        "Alternar entre abreviaturas y notación científica (1e100+)",
+      "Switch between Suffix and Scientific Notation (1e100+)":
+        "Alternar entre sufijos y notación científica (1e100+)",
       "Show or hide Rune Viewer card":
         "Mostrar u ocultar la tarjeta del visor de runas",
     },
     pt: {
-      Abbr: "Abrev",
+      Suffix: "Sufixo",
       "Expedition Luck (×)": "Sorte de Expedição (×)",
       LUCK: "SORTE",
       Mastery: "Maestria",
@@ -4297,13 +4297,13 @@
       "Estimated Actions Needed": "Ações Estimadas Necessárias",
       "x2 Mastery Potion On": "Poção de Maestria x2 Ativa",
       "Show Boosts": "Mostrar Bônus",
-      "Switch between Abbreviations and Scientific Notation (1e100+)":
-        "Alternar entre abreviações e notação científica (1e100+)",
+      "Switch between Suffix and Scientific Notation (1e100+)":
+        "Alternar entre sufixos e notação científica (1e100+)",
       "Show or hide Rune Viewer card":
         "Mostrar ou ocultar o cartão do visualizador de runas",
     },
     fr: {
-      Abbr: "Abrév",
+      Suffix: "Suffixe",
       "Expedition Luck (×)": "Chance d'Expédition (×)",
       LUCK: "CHANCE",
       Mastery: "Maîtrise",
@@ -4316,13 +4316,13 @@
       "Estimated Actions Needed": "Actions Estimées Nécessaires",
       "x2 Mastery Potion On": "Potion de Maîtrise x2 Active",
       "Show Boosts": "Afficher les Bonus",
-      "Switch between Abbreviations and Scientific Notation (1e100+)":
-        "Basculer entre abréviations et notation scientifique (1e100+)",
+      "Switch between Suffix and Scientific Notation (1e100+)":
+        "Basculer entre suffixes et notation scientifique (1e100+)",
       "Show or hide Rune Viewer card":
         "Afficher ou masquer la carte de visualisation de rune",
     },
     ar: {
-      Abbr: "مختصر",
+      Suffix: "لاحقة",
       "Expedition Luck (×)": "حظ البعثات (×)",
       LUCK: "الحظ",
       Mastery: "الإتقان",
@@ -4335,8 +4335,8 @@
       "Estimated Actions Needed": "الإجراءات التقديرية المطلوبة",
       "x2 Mastery Potion On": "جرعة الإتقان x2 مفعّلة",
       "Show Boosts": "إظهار التعزيزات",
-      "Switch between Abbreviations and Scientific Notation (1e100+)":
-        "التبديل بين الاختصارات والترميز العلمي (1e100+)",
+      "Switch between Suffix and Scientific Notation (1e100+)":
+        "التبديل بين اللواحق والترميز العلمي (1e100+)",
       "Show or hide Rune Viewer card": "إظهار أو إخفاء بطاقة عرض الرونية",
     },
   };

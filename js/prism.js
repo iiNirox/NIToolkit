@@ -711,7 +711,7 @@ window.addEventListener("DOMContentLoaded", () => {
           const pct = Math.pow(10, prismPerSecL - costPerSecL) * 100;
           const pctStr =
             pct >= 0.1 ? `${stripDecimalZeros(pct.toFixed(1))}%` : "<0.1%";
-          sustainHintEl.innerHTML = `Passive Prism covers <span class="text-amber-300">${pctStr}</span> of continuous opening cost`;
+          sustainHintEl.innerHTML = `Passive Prism covers <span class="calc-result-orange font-semibold">${pctStr}</span> of continuous opening cost`;
         }
       } else {
         sustainHintEl.classList.add("hidden");
@@ -776,7 +776,7 @@ window.addEventListener("DOMContentLoaded", () => {
               <div class="text-[10px] text-[#6b7280]">${escapeHtmlText(odds.sub)}</div>
             </td>
             <td class="py-2 px-2 text-right align-middle font-mono tabular-nums whitespace-nowrap">
-              <div class="text-amber-300 font-semibold">${escapeHtmlText(formatCapsuleDurationLog10(timeSecL))}</div>
+              <div class="calc-result-orange font-bold">${escapeHtmlText(formatCapsuleDurationLog10(timeSecL))}</div>
               ${maxTimeHtml}
             </td>
             <td class="py-2 px-2.5 text-right align-middle font-mono tabular-nums whitespace-nowrap">
@@ -1605,7 +1605,7 @@ window.addEventListener("DOMContentLoaded", () => {
             </div>
           </div>
           <div class="text-center font-mono shrink-0 tabular-nums">
-            <div class="text-base font-semibold ${item.isDynamicPrism ? "prism-glow" : "text-amber-400"} text-center">${formatGameNumber(combinedExpectedAmt, 2)}</div>
+            <div class="text-base font-bold ${item.isDynamicPrism ? "prism-glow calc-result-font" : "calc-result-orange"} text-center">${formatGameNumber(combinedExpectedAmt, 2)}</div>
             <div class="text-[10px] text-[#6b7280] text-center">${detailsText}</div>
           </div>
         </div>
@@ -2085,7 +2085,7 @@ window.addEventListener("DOMContentLoaded", () => {
               ${rewardsRowHtml}
             </div>
             <div class="text-center font-mono shrink-0 tabular-nums" title="${prismTitle}">
-              <div class="text-base font-semibold prism-glow text-center">${formatGameNumber(expectedPrism, 2)}</div>
+              <div class="text-base font-bold prism-glow calc-result-font text-center">${formatGameNumber(expectedPrism, 2)}</div>
               <div class="text-[10px] text-[#6b7280] text-center">${prismPctStr}% · ${formatGameNumber(prismPerHit, 2)}/hit</div>
             </div>
             <div class="flex items-center justify-center">
@@ -2108,7 +2108,7 @@ window.addEventListener("DOMContentLoaded", () => {
             <img src="${PRISM_ICON_URL}" alt="Prisms" class="w-5 h-5 object-contain">
             <span>Total Prisms (${selectedCount}/${EXPEDITIONS.length} active)</span>
           </div>
-          <div class="text-lg font-mono font-bold prism-glow tabular-nums text-center">
+          <div class="text-lg font-bold prism-glow calc-result-font tabular-nums text-center">
             ${formatGameNumber(totalExpectedPrism, 2)} Prism
           </div>
           <div class="text-xs text-[#9ca3af] font-mono text-center">

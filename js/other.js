@@ -1152,7 +1152,7 @@
         <div class="space-y-2 text-center">
           <div class="subpanel p-2.5">
             <div class="text-[10px] text-[#9ca3af] uppercase">Tier ${rawTier}${clamped ? " (Capped)" : ""}</div>
-            <div class="text-sm font-bold text-amber-400 mt-0.5">${escapeHtml(getTierName(rawTier))}</div>
+            <div class="text-sm font-bold calc-result-orange mt-0.5">${escapeHtml(getTierName(rawTier))}</div>
           </div>
           <div class="subpanel overflow-x-auto">
             <table class="w-full text-xs text-center">
@@ -1245,9 +1245,9 @@
       return `
         <tr class="border-t border-[#22252c]">
           <td class="py-1 px-1.5 font-semibold text-white">T${tNum}</td>
-          <td class="py-1 px-1.5 font-mono text-sky-300">${fmtNum(m.maxN, 2)}</td>
+          <td class="py-1 px-1.5 font-semibold text-sky-300 calc-result-font">${fmtNum(m.maxN, 2)}</td>
           <td class="py-1 px-1.5 font-mono text-[#9ca3af]">${fmtNum(t1Eq, 2)}</td>
-          <td class="py-1 px-1.5 font-mono text-amber-300">${tierRateT1Eq > 0 ? fmtDuration(tierSec) : "—"}</td>
+          <td class="py-1 px-1.5 font-semibold calc-result-orange">${tierRateT1Eq > 0 ? fmtDuration(tierSec) : "—"}</td>
         </tr>
       `;
     }).join("");
@@ -1299,12 +1299,12 @@
           <div class="subpanel p-2.5 grid grid-cols-2 gap-2">
             <div>
               <div class="text-[10px] text-[#9ca3af] uppercase">Total T1-Eq Needed</div>
-              <div class="text-sm font-bold text-sky-300 font-mono">${fmtNum(totalT1Eq, 2)}</div>
+              <div class="text-sm font-bold text-sky-300 calc-result-font">${fmtNum(totalT1Eq, 2)}</div>
               <div class="text-[10px] text-[#6b7280] font-mono">(${fmtNum(totalT3Eq, 2)} T3-eq)</div>
             </div>
             <div>
               <div class="text-[10px] text-[#9ca3af] uppercase">Time to Max All</div>
-              <div class="text-sm font-bold text-amber-400 font-mono">${isFinite(totalSec) ? fmtDuration(totalSec) : "Enter /s"}</div>
+              <div class="text-sm font-bold calc-result-orange">${isFinite(totalSec) ? fmtDuration(totalSec) : "Enter /s"}</div>
               <div class="text-[10px] text-[#6b7280] font-mono">${effRateAll > 0 ? `${fmtNum(effRateAll, 2)} T1-eq/s` : "0 /s"}</div>
             </div>
           </div>
@@ -1379,16 +1379,16 @@
         <div class="space-y-2 text-center">
           <div class="subpanel p-2.5">
             <div class="text-[10px] text-[#9ca3af] uppercase">Total Chi Needed</div>
-            <div class="text-lg font-bold text-amber-400 font-mono">${fmtNum(totalChi, 2)} Chi</div>
+            <div class="text-lg font-bold calc-result-orange">${fmtNum(totalChi, 2)} Chi</div>
           </div>
           <div class="subpanel p-2.5 grid grid-cols-2 gap-2 text-xs font-mono">
             <div>
               <div class="text-[10px] text-[#9ca3af] font-sans">Yin (${yinCur} → ${yinTgt})</div>
-              <div class="text-sky-300 font-bold">${fmtNum(yinChi, 2)} Chi</div>
+              <div class="text-sky-300 font-bold calc-result-font">${fmtNum(yinChi, 2)} Chi</div>
             </div>
             <div>
               <div class="text-[10px] text-[#9ca3af] font-sans">Yang (${yangCur} → ${yangTgt})</div>
-              <div class="text-emerald-300 font-bold">${fmtNum(yangChi, 2)} Chi</div>
+              <div class="text-emerald-300 font-bold calc-result-font">${fmtNum(yangChi, 2)} Chi</div>
             </div>
           </div>
           ${overCap ? `<div class="text-[10px] text-amber-300/90">Note: Levels above ${cap} have an in-game cost jump.</div>` : ""}
@@ -1548,7 +1548,7 @@
         return `
           <div class="flex items-center justify-between gap-2 px-2 py-1 rounded bg-[#14161a] border border-[#282b33] text-[11px]">
             <span class="text-[#d1d5db] truncate">${w.label} <span class="text-[#6b7280] font-mono">(+${fmtNum(w.xp * xpMult, 0)} XP)</span></span>
-            <span class="font-mono font-semibold text-sky-300 shrink-0">${actsL === -Infinity ? "0" : fmtLog10Val(actsL)}</span>
+            <span class="font-semibold text-sky-300 calc-result-font shrink-0">${actsL === -Infinity ? "0" : fmtLog10Val(actsL)}</span>
           </div>
         `;
       })
@@ -1597,7 +1597,7 @@
         <div class="space-y-2 text-center">
           <div class="subpanel p-2.5">
             <div class="text-[10px] text-[#9ca3af] uppercase">${m.title} XP Needed (Lv.${curLvl} → Lv.${tgtLvl})</div>
-            <div class="text-lg font-bold text-amber-400 font-mono">${needL === -Infinity ? "0" : fmtLog10Val(needL)} XP</div>
+            <div class="text-lg font-bold calc-result-orange">${needL === -Infinity ? "0" : fmtLog10Val(needL)} XP</div>
             <div class="text-[10px] text-[#6b7280] font-mono mt-0.5">
               Base: ${fmtNum(m.baseXP, 0)} · Scale: ${m.levelScale}${potionOn ? ` · 2× Potion (${fmtLog10Val(effNeedL)} base XP)` : ""}
             </div>

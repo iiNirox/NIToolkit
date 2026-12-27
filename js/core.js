@@ -2069,3 +2069,49 @@ window.addEventListener("DOMContentLoaded", () => {
   initBoxSizeScaler();
   initVersionLabel();
 });
+
+// Smooth auto-hide footer: visible when scrolled to bottom or hovering bottom edge
+function initAutoHideFooter() {
+  const footer = document.getElementById("appFooter");
+  if (!footer) return;
+  let hoverActive = false;
+
+  const isAtBottom = () => {
+    const docEl = document.documentElement;
+    return window.innerHeight + window.scrollY >= docEl.scrollHeight - 24;
+  };
+
+  const syncFooter = () => {
+    footer.classList.toggle("is-visible", hoverActive || isAtBottom());
+  };
+
+  window.addEventListener("scroll", syncFooter, { passive: true });
+  window.addEventListener("resize", syncFooter, { passive: true });
+
+  document.addEventListener(
+    "mousemove",
+    (e) => {
+      const nearBottom = window.innerHeight - e.clientY <= 52;
+      if (nearBottom !== hoverActive) {
+        hoverActive = nearBottom;
+        syncFooter();
+      }
+    },
+    { passive: true },
+  );
+
+  footer.addEventListener("mouseenter", () => {
+    hoverActive = true;
+    syncFooter();
+  });
+  footer.addEventListener("mouseleave", () => {
+    hoverActive = false;
+    syncFooter();
+  });
+
+  if (typeof ResizeObserver !== "undefined") {
+    new ResizeObserver(syncFooter).observe(document.body);
+  }
+  syncFooter();
+}
+window.addEventListener("DOMContentLoaded", initAutoHideFooter);
