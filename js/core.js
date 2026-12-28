@@ -791,8 +791,16 @@ function getRuneColorStyle(drop) {
 // - Minor/patch revisions increment based on feature & UI updates.
 const VERSION_HISTORY = [
   {
-    version: "v7.17.0",
+    version: "v7.18.0",
     tag: "Current",
+    changes: [
+      "Added Koi & Zen Prism rune packs in Realm 7",
+      "Added 4 new Realm 7 Noobinials",
+    ],
+  },
+  {
+    version: "v7.17.0",
+    tag: "Update",
     changes: [
       "Added Expedition Luck input & capped luck-boosted reward odds",
       "Added Mastery calculator in Other tab with XP, actions & boosts",
@@ -1254,6 +1262,7 @@ const DEFAULT_CURRENCY_COLORS = {
   thunder: "ff3830,ff5500",
   tierbulk: "ffaa00,ad7300",
   tierluck: "00ff00,00aa00",
+  tips: "ffd750,f59e0b",
   toriiseals: "f25040,ba2025",
   trashcash: "b178f7,873ce3",
   turkeydamage: "ff0000,aa0000",

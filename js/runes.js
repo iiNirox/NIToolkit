@@ -106,7 +106,8 @@ function getRpsCategory(packName) {
   if (
     packName === "Cosmic Prism" ||
     packName === "Sunstorm Prism" ||
-    packName === "Aquatic Prism"
+    packName === "Aquatic Prism" ||
+    packName === "Zen Prism"
   )
     return "Prism RPS";
 
@@ -3345,6 +3346,8 @@ const PACK_PRESTIGE_MAP = {
   Torii: { p: 27, e: 0 },
   Bushido: { p: 27, e: 0 },
   Oni: { p: 30, e: 0 },
+  Koi: { p: 27, e: 0 },
+  "Zen Prism": { p: 27, e: 0 },
   Football: { p: 0, e: 1 },
   Spooky: { p: 0, e: 1 },
   Pumpkin: { p: 0, e: 1 },
