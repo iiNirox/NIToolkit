@@ -26,9 +26,9 @@
     es: {
       // Header & Modes
       "Noob Incremental": "Noob Incremental",
-      "Rune & Prism Simulator": "Simulador de Runas y Prismas",
-      "Noob Incremental Simulator": "Simulador de Noob Incremental",
-      "NI Rune & Prism Simulator": "Simulador de Runas y Prismas NI",
+      Toolkit: "Toolkit",
+      "NI Toolkit": "Simulador de Noob Incremental",
+      "NI Toolkit": "NI Toolkit",
       by: "por",
       "Rune Mode": "Modo Runas",
       "Prism Mode": "Modo Prisma",
@@ -432,9 +432,9 @@
     pt: {
       // Header & Modes
       "Noob Incremental": "Noob Incremental",
-      "Rune & Prism Simulator": "Simulador de Runas e Prismas",
-      "Noob Incremental Simulator": "Simulador de Noob Incremental",
-      "NI Rune & Prism Simulator": "Simulador de Runas e Prismas NI",
+      Toolkit: "Toolkit",
+      "NI Toolkit": "Simulador de Noob Incremental",
+      "NI Toolkit": "NI Toolkit",
       by: "por",
       "Rune Mode": "Modo Runas",
       "Prism Mode": "Modo Prisma",
@@ -837,9 +837,9 @@
     ar: {
       // Header & Modes (Strict Modern Standard Arabic + Arabic Language Academy rules)
       "Noob Incremental": "Noob Incremental",
-      "Rune & Prism Simulator": "محاكي الرونيات والمنشور",
-      "Noob Incremental Simulator": "محاكي Noob Incremental",
-      "NI Rune & Prism Simulator": "محاكي الرونيات والمنشور NI",
+      Toolkit: "مجموعة الأدوات",
+      "NI Toolkit": "محاكي Noob Incremental",
+      "NI Toolkit": "NI Toolkit",
       by: "بواسطة",
       "Rune Mode": "وضع الرونيات",
       "Prism Mode": "وضع المنشور",
@@ -3198,9 +3198,9 @@
   }
   EXACT.fr = {
     "Noob Incremental": "Noob Incremental",
-    "Rune & Prism Simulator": "Simulateur de Runes et Prismes",
-    "Noob Incremental Simulator": "Simulateur Noob Incremental",
-    "NI Rune & Prism Simulator": "Simulateur de Runes et Prismes NI",
+    Toolkit: "Boîte à outils",
+    "NI Toolkit": "Simulateur Noob Incremental",
+    "NI Toolkit": "NI Toolkit",
     by: "par",
     "Rune Mode": "Mode Runes",
     "Prism Mode": "Mode Prisme",

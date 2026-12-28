@@ -2,7 +2,7 @@
 // CORE.JS — Shared Math Engine, Currency Colors, Version History & Global UI
 // =========================================================================
 
-document.title = "NI Rune & Prism Simulator";
+document.title = "NI Toolkit";
 // =========================================================================
 // 1. BIG NUMBER ENGINE & ROBLOX MATH PREFIXES
 // =========================================================================
