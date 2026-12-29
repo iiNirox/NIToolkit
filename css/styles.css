@@ -474,6 +474,159 @@ input[type="number"] {
   border-color: #f59e0b;
 }
 
+/* Rune Sacrifice Maxed Controls & Picker Section */
+.sac-max-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.15rem 0.5rem;
+  font-size: 10px;
+  font-weight: 600;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  color: #fbbf24;
+  background-color: rgba(217, 119, 6, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  border-radius: 4px;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.sac-max-toggle-btn:hover {
+  background-color: rgba(217, 119, 6, 0.24);
+  border-color: #f59e0b;
+  color: #fef3c7;
+}
+
+.sac-row-action-btn {
+  position: absolute;
+  right: 0.65rem;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  padding: 0.2rem 0.5rem;
+  font-size: 10px;
+  font-weight: 600;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  color: #9ca3af;
+  background-color: #1c1f26;
+  border: 1px solid #323642;
+  border-radius: 5px;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.sac-row-action-btn:hover {
+  background-color: rgba(217, 119, 6, 0.18);
+  border-color: rgba(245, 158, 11, 0.6);
+  color: #fbbf24;
+}
+
+.sac-maxed-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+  margin-bottom: 0.2rem;
+  padding: 0 0.25rem;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #6b7280;
+}
+
+.sac-maxed-divider::before,
+.sac-maxed-divider::after {
+  content: "";
+  flex: 1 1 auto;
+  height: 1px;
+  background-color: #282b33;
+}
+
+.picker-option-row-maxed {
+  cursor: not-allowed;
+  background-color: #111317;
+  border-color: #1f222a;
+  padding-right: 4.5rem;
+  padding-left: 4.5rem;
+}
+
+.picker-option-row-maxed:hover {
+  background-color: #111317;
+  border-color: #1f222a;
+  transform: none;
+}
+
+.sac-maxed-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  max-width: 100%;
+  opacity: 0.4;
+  user-select: none;
+  pointer-events: none;
+}
+
+.sac-maxed-name {
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+  text-decoration-color: #9ca3af;
+}
+
+.sac-maxed-overlay-badge {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  padding: 0.18rem 0.65rem;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #fef3c7;
+  background-color: rgba(16, 17, 20, 0.86);
+  border: 1px solid rgba(245, 158, 11, 0.65);
+  border-radius: 9999px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+
+.sac-undo-btn {
+  position: absolute;
+  right: 0.65rem;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
+  padding: 0.22rem 0.55rem;
+  font-size: 10px;
+  font-weight: 600;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  color: #e5e7eb;
+  background-color: #1f2229;
+  border: 1px solid #3c4250;
+  border-radius: 5px;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.sac-undo-btn:hover {
+  background-color: rgba(245, 158, 11, 0.18);
+  border-color: #f59e0b;
+  color: #fef3c7;
+}
+
 .noobinial-row {
   background-color: rgba(217, 119, 6, 0.06);
   border-left: 2px solid #f59e0b;
@@ -845,6 +998,68 @@ html.light .picker-option-row:hover {
 html.light .picker-option-row-active {
   background-color: rgba(217, 119, 6, 0.12);
   border-color: #d97706;
+}
+
+html.light .sac-max-toggle-btn {
+  color: #b45309;
+  background-color: rgba(217, 119, 6, 0.1);
+  border-color: rgba(217, 119, 6, 0.35);
+}
+
+html.light .sac-max-toggle-btn:hover {
+  background-color: rgba(217, 119, 6, 0.2);
+  border-color: #d97706;
+  color: #92400e;
+}
+
+html.light .sac-row-action-btn {
+  color: #4b5563;
+  background-color: #ffffff;
+  border-color: #cbd2de;
+}
+
+html.light .sac-row-action-btn:hover {
+  background-color: rgba(217, 119, 6, 0.12);
+  border-color: #d97706;
+  color: #92400e;
+}
+
+html.light .sac-maxed-divider {
+  color: #6b7280;
+}
+
+html.light .sac-maxed-divider::before,
+html.light .sac-maxed-divider::after {
+  background-color: #d4dae3;
+}
+
+html.light .picker-option-row-maxed,
+html.light .picker-option-row-maxed:hover {
+  background-color: #eef1f6;
+  border-color: #d8dee8;
+}
+
+html.light .sac-maxed-name {
+  text-decoration-color: #4b5563;
+}
+
+html.light .sac-maxed-overlay-badge {
+  color: #92400e;
+  background-color: rgba(255, 255, 255, 0.92);
+  border-color: rgba(217, 119, 6, 0.55);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+}
+
+html.light .sac-undo-btn {
+  color: #1f2937;
+  background-color: #ffffff;
+  border-color: #c2cbd8;
+}
+
+html.light .sac-undo-btn:hover {
+  background-color: rgba(217, 119, 6, 0.12);
+  border-color: #d97706;
+  color: #92400e;
 }
 
 html.light .panel-collapse-btn {

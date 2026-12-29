@@ -1367,8 +1367,16 @@
                 <span
                   id="sacrificeLevelCapBadge"
                   class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#101114] text-[#9ca3af] border border-[#282b33]"
-                  >Lvl 1–100 (200 Max)</span
+                  >Lvl 0–300</span
                 >
+                <button
+                  id="btnToggleSacrificeMaxed"
+                  type="button"
+                  title="Mark this Rune Sacrifice as Maxed"
+                  class="sac-max-toggle-btn"
+                >
+                  Mark Maxed
+                </button>
               </div>
             </div>
 
@@ -1414,12 +1422,12 @@
               </div>
 
               <!-- Current Level -->
-              <div class="field-card no-inner-box">
+              <div id="sacrificeCurrLvlCard" class="field-card no-inner-box">
                 <label
                   id="sacrificeCurrLvlLabel"
                   for="sacrificeCurrentLvl"
                   class="block text-[11px] font-medium text-[#9ca3af] mb-1.5 text-center"
-                  >Current Level (1–100)</label
+                  >Current Level (0–300)</label
                 >
                 <div class="input-shell">
                   <span class="input-wing input-wing-left">CURR</span>
@@ -1427,7 +1435,7 @@
                     id="sacrificeCurrentLvl"
                     type="number"
                     min="0"
-                    max="500"
+                    max="300"
                     step="1"
                     value="0"
                     class="w-full field-input px-2 py-2 sm:py-1.5 text-sm sm:text-xs font-mono text-center"
@@ -1436,12 +1444,12 @@
               </div>
 
               <!-- Wanted Level -->
-              <div class="field-card no-inner-box">
+              <div id="sacrificeWantLvlCard" class="field-card no-inner-box">
                 <label
                   id="sacrificeWantLvlLabel"
                   for="sacrificeWantedLvl"
                   class="block text-[11px] font-medium text-[#9ca3af] mb-1.5 text-center"
-                  >Wanted Level (1–100)</label
+                  >Wanted Level (0–300)</label
                 >
                 <div class="input-shell">
                   <span class="input-wing input-wing-left">WANT</span>
@@ -1449,7 +1457,7 @@
                     id="sacrificeWantedLvl"
                     type="number"
                     min="0"
-                    max="500"
+                    max="300"
                     step="1"
                     value="100"
                     class="w-full field-input px-2 py-2 sm:py-1.5 text-sm sm:text-xs font-mono text-center"
@@ -1458,15 +1466,25 @@
               </div>
             </div>
 
+            <!-- All Sacrifices Maxed Notice -->
+            <div
+              id="sacrificeAllMaxedNotice"
+              class="hidden subpanel p-3.5 text-center text-xs text-[#9ca3af]"
+            >
+              All Rune Sacrifices are marked as Maxed. Open the picker to
+              restore one.
+            </div>
+
             <!-- Main ETA Output Readout -->
             <div
+              id="sacrificeEtaBox"
               class="subpanel p-3.5 flex flex-col items-center justify-center gap-1 text-center"
             >
               <div
                 class="flex items-center justify-center gap-1.5 text-[11px] text-[#6b7280] text-center"
               >
                 <span id="sacrificeEtaTitle"
-                  >Estimated Time (Lvl 1 → Lvl 100)</span
+                  >Average Time (Lvl 0 → Lvl 100)</span
                 >
               </div>
               <div
@@ -2666,14 +2684,14 @@
                 id="tierTargetInput"
                 type="number"
                 min="1"
-                max="2100"
+                max="2300"
                 value="100"
                 class="w-28 field-input px-2 py-1 text-xs font-mono text-center rounded bg-[#101114] border border-[#282b33] text-white"
               />
               <span
                 id="tierMaxCapLabel"
                 class="text-[10px] font-mono text-[#6b7280]"
-                >Max: 2,100</span
+                >Max: 2,300</span
               >
             </div>
 

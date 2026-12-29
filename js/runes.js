@@ -25,6 +25,7 @@ const state = {
   targetLevelByRune: {}, // { "pack::runeName": { currLvl, targetLvl, currCopies, targetCopies } }
   selectedSubruneByPack: {}, // { "realm::pack": "runeName" }
   sacrificeLevelsByRune: {}, // { "runeKey": { curr, want } }
+  maxedSacrificeRunes: [], // ["runeKey", ...]
   runePoolPage: "pool", // "pool" | "guide"
   pinnedRunes: [], // ["realm::pack::dropName", ...]
   guidePrestige: "", // "" = auto latest non-event, or "0".."31"
@@ -166,6 +167,7 @@ function saveSettings() {
       rpsProfiles: state.rpsProfiles,
       sacrificeRune: state.sacrificeRune,
       sacrificeLevelsByRune: state.sacrificeLevelsByRune,
+      maxedSacrificeRunes: state.maxedSacrificeRunes,
       chanceCalcMode: state.chanceCalcMode,
       chanceCalcSubrune: state.chanceCalcSubrune,
       viewRune: state.viewRune,
@@ -219,6 +221,15 @@ function loadSettings() {
         typeof settings.sacrificeLevelsByRune === "object"
       ) {
         state.sacrificeLevelsByRune = settings.sacrificeLevelsByRune;
+      }
+      if (Array.isArray(settings.maxedSacrificeRunes)) {
+        const validMaxed = settings.maxedSacrificeRunes.filter(
+          (k) =>
+            typeof k === "string" &&
+            (typeof SACRIFICE_RUNE_DATABASE === "undefined" ||
+              Boolean(SACRIFICE_RUNE_DATABASE[k])),
+        );
+        state.maxedSacrificeRunes = [...new Set(validMaxed)];
       }
       if (
         settings.chanceCalcMode === "level" ||
@@ -2486,24 +2497,133 @@ function updateChanceCalculator() {
   renderChanceCalcRuneViewer(drop, viewerDisplayLevel, effectiveMaxInfo);
 }
 
+function getSacrificeRuneKeys() {
+  return typeof SACRIFICE_RUNE_DATABASE === "undefined"
+    ? []
+    : Object.keys(SACRIFICE_RUNE_DATABASE);
+}
+
+function isSacrificeRuneMaxed(runeKey) {
+  return state.maxedSacrificeRunes.includes(runeKey);
+}
+
+function getFirstActiveSacrificeRune() {
+  return getSacrificeRuneKeys().find((k) => !isSacrificeRuneMaxed(k)) || null;
+}
+
+function ensureActiveSacrificeRune() {
+  if (
+    state.sacrificeRune &&
+    typeof SACRIFICE_RUNE_DATABASE !== "undefined" &&
+    SACRIFICE_RUNE_DATABASE[state.sacrificeRune] &&
+    !isSacrificeRuneMaxed(state.sacrificeRune)
+  ) {
+    return state.sacrificeRune;
+  }
+  state.sacrificeRune = getFirstActiveSacrificeRune();
+  return state.sacrificeRune;
+}
+
+function saveCurrentSacrificeInputs(runeKey) {
+  const currInput = document.getElementById("sacrificeCurrentLvl");
+  const wantInput = document.getElementById("sacrificeWantedLvl");
+  if (runeKey && currInput && wantInput) {
+    state.sacrificeLevelsByRune[runeKey] = {
+      curr: currInput.value,
+      want: wantInput.value,
+    };
+  }
+}
+
+function getSacrificeDropInfo(entry) {
+  const matched = findPackAndDropInDatabase(entry.pack, entry.dropName);
+  const sacPackObj = matched.packObj;
+  const sacDrop = matched.drop || {
+    name: entry.dropName,
+    odds: entry.odds,
+    type: entry.type,
+  };
+  const sacRpsCategory = getRpsCategory(entry.pack);
+  const sacProfile = state.rpsProfiles[sacRpsCategory] || {
+    bulk: "1",
+    luck: "1",
+    speed: "0.05",
+  };
+  const speed = Math.max(
+    MIN_SPEED_SECONDS,
+    parseFloat(sacProfile.speed) || 0.05,
+  );
+  const rawLuck = BigNumber.max(1, parseBigGameNumber(sacProfile.luck, 1));
+  const luck =
+    sacRpsCategory === "Normal RPS" && state.forceLuckOne
+      ? new BigNumber(1)
+      : rawLuck;
+  const bulk = BigNumber.max(1, parseBigGameNumber(sacProfile.bulk, 1).floor());
+  const dropInfo = computeRuneChance(sacDrop, luck, sacPackObj, bulk);
+  return { sacRpsCategory, sacPackObj, sacDrop, dropInfo, speed };
+}
+
+function setSacrificeRuneMaxed(runeKey, maxed) {
+  if (
+    typeof SACRIFICE_RUNE_DATABASE === "undefined" ||
+    !SACRIFICE_RUNE_DATABASE[runeKey]
+  )
+    return;
+
+  const currentlyMaxed = isSacrificeRuneMaxed(runeKey);
+  if (maxed === currentlyMaxed) return;
+
+  if (maxed) {
+    if (state.sacrificeRune === runeKey) {
+      saveCurrentSacrificeInputs(runeKey);
+    }
+    state.maxedSacrificeRunes = [...state.maxedSacrificeRunes, runeKey];
+    if (state.sacrificeRune === runeKey) {
+      state.sacrificeRune = getFirstActiveSacrificeRune();
+      if (state.sacrificeRune) applySavedSacrificeLevels(state.sacrificeRune);
+    }
+  } else {
+    state.maxedSacrificeRunes = state.maxedSacrificeRunes.filter(
+      (k) => k !== runeKey,
+    );
+    if (!state.sacrificeRune) {
+      state.sacrificeRune = runeKey;
+      applySavedSacrificeLevels(runeKey);
+    }
+  }
+
+  populateSacrificeRuneDropdown();
+  updateRuneSacrificeCalculator();
+  saveSettings();
+
+  const modal = document.getElementById("sacrificePickerModal");
+  if (modal && !modal.classList.contains("hidden")) {
+    const searchEl = document.getElementById("sacrificePickerSearch");
+    renderSacrificePickerList(searchEl ? searchEl.value : "");
+  }
+}
+
 function populateSacrificeRuneDropdown() {
   const selectEl = document.getElementById("sacrificeRuneSelect");
   if (!selectEl || typeof SACRIFICE_RUNE_DATABASE === "undefined") return;
   selectEl.innerHTML = "";
-  Object.keys(SACRIFICE_RUNE_DATABASE).forEach((runeKey) => {
-    const entry = SACRIFICE_RUNE_DATABASE[runeKey];
-    const opt = document.createElement("option");
-    opt.value = runeKey;
-    opt.textContent = entry.name;
-    if (runeKey === state.sacrificeRune) opt.selected = true;
-    selectEl.appendChild(opt);
-  });
+  getSacrificeRuneKeys()
+    .filter((runeKey) => !isSacrificeRuneMaxed(runeKey))
+    .forEach((runeKey) => {
+      const entry = SACRIFICE_RUNE_DATABASE[runeKey];
+      const opt = document.createElement("option");
+      opt.value = runeKey;
+      opt.textContent = entry.name;
+      if (runeKey === state.sacrificeRune) opt.selected = true;
+      selectEl.appendChild(opt);
+    });
 }
 
 function selectSacrificeRune(runeKey) {
   if (
     typeof SACRIFICE_RUNE_DATABASE === "undefined" ||
-    !SACRIFICE_RUNE_DATABASE[runeKey]
+    !SACRIFICE_RUNE_DATABASE[runeKey] ||
+    isSacrificeRuneMaxed(runeKey)
   )
     return;
   const prevSac = state.sacrificeRune;
@@ -2515,13 +2635,83 @@ function selectSacrificeRune(runeKey) {
   closeSacrificePicker();
 }
 
+function buildSacrificePickerRow(runeKey, isMaxed) {
+  const entry = SACRIFICE_RUNE_DATABASE[runeKey];
+  const { sacDrop, dropInfo } = getSacrificeDropInfo(entry);
+  const minLvl = entry.minLevel !== undefined ? entry.minLevel : 0;
+  const maxLvl = entry.maxLevel || 100;
+  const metaHtml = `<span class="text-[11px] text-[#6b7280] font-mono text-center">${entry.pack} • Lvl ${minLvl}–${maxLvl} • <span class="text-[#d1d5db]">1/${formatGameNumber(dropInfo.chance)}</span></span>`;
+
+  if (isMaxed) {
+    const row = document.createElement("div");
+    row.className = "picker-option-row picker-option-row-maxed";
+    row.setAttribute("aria-disabled", "true");
+    row.setAttribute("data-sacrifice-rune", runeKey);
+    row.setAttribute("data-maxed", "true");
+    row.innerHTML = `
+      <div class="sac-maxed-content">
+        <span class="rune-name-text sac-maxed-name text-lg sm:text-base font-bold truncate max-w-full text-center" style="${getRuneColorStyle(sacDrop)}">${entry.name}</span>
+        ${metaHtml}
+      </div>
+      <span class="sac-maxed-overlay-badge">Maxed</span>
+    `;
+
+    const undoBtn = document.createElement("button");
+    undoBtn.type = "button";
+    undoBtn.className = "sac-undo-btn";
+    undoBtn.textContent = "Undo";
+    undoBtn.setAttribute("aria-label", `Restore ${entry.name} from Maxed`);
+    undoBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setSacrificeRuneMaxed(runeKey, false);
+    });
+    row.appendChild(undoBtn);
+    return row;
+  }
+
+  const isActive = runeKey === state.sacrificeRune;
+  const row = document.createElement("div");
+  row.className = isActive
+    ? "picker-option-row picker-option-row-active px-16"
+    : "picker-option-row px-16";
+  row.setAttribute("role", "button");
+  row.setAttribute("tabindex", "0");
+  row.setAttribute("data-sacrifice-rune", runeKey);
+  row.innerHTML = `
+    ${isActive ? '<span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-amber-400">✓</span>' : ""}
+    <span class="rune-name-text text-lg sm:text-base font-bold truncate max-w-full text-center" style="${getRuneColorStyle(sacDrop)}">${entry.name}</span>
+    ${metaHtml}
+  `;
+
+  const maxBtn = document.createElement("button");
+  maxBtn.type = "button";
+  maxBtn.className = "sac-row-action-btn";
+  maxBtn.textContent = "Maxed";
+  maxBtn.title = `Mark ${entry.name} as Maxed`;
+  maxBtn.setAttribute("aria-label", `Mark ${entry.name} as Maxed`);
+  maxBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    setSacrificeRuneMaxed(runeKey, true);
+  });
+  row.appendChild(maxBtn);
+
+  row.addEventListener("click", () => selectSacrificeRune(runeKey));
+  row.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      selectSacrificeRune(runeKey);
+    }
+  });
+  return row;
+}
+
 function renderSacrificePickerList(query = "") {
   const listEl = document.getElementById("sacrificePickerList");
   if (!listEl || typeof SACRIFICE_RUNE_DATABASE === "undefined") return;
   const cleanQuery = String(query || "")
     .trim()
     .toLowerCase();
-  const keys = Object.keys(SACRIFICE_RUNE_DATABASE).filter((runeKey) => {
+  const keys = getSacrificeRuneKeys().filter((runeKey) => {
     if (!cleanQuery) return true;
     const entry = SACRIFICE_RUNE_DATABASE[runeKey];
     return (
@@ -2538,48 +2728,25 @@ function renderSacrificePickerList(query = "") {
     return;
   }
 
-  listEl.innerHTML = "";
-  keys.forEach((runeKey) => {
-    const entry = SACRIFICE_RUNE_DATABASE[runeKey];
-    const isActive = runeKey === state.sacrificeRune;
-    const matched = findPackAndDropInDatabase(entry.pack, entry.dropName);
-    const sacDrop = matched.drop || {
-      name: entry.dropName,
-      odds: entry.odds,
-      type: entry.type,
-    };
-    const sacRpsCategory = getRpsCategory(entry.pack);
-    const sacProfile = state.rpsProfiles[sacRpsCategory] || {
-      bulk: "1",
-      luck: "1",
-      speed: "0.05",
-    };
-    const rawLuck = BigNumber.max(1, parseBigGameNumber(sacProfile.luck, 1));
-    const luck =
-      sacRpsCategory === "Normal RPS" && state.forceLuckOne
-        ? new BigNumber(1)
-        : rawLuck;
-    const bulk = BigNumber.max(
-      1,
-      parseBigGameNumber(sacProfile.bulk, 1).floor(),
-    );
-    const dropInfo = computeRuneChance(sacDrop, luck, matched.packObj, bulk);
-    const minLvl = entry.minLevel !== undefined ? entry.minLevel : 1;
-    const maxLvl = entry.maxLevel || 100;
+  const activeKeys = keys.filter((k) => !isSacrificeRuneMaxed(k));
+  const maxedKeys = keys.filter((k) => isSacrificeRuneMaxed(k));
 
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = isActive
-      ? "picker-option-row picker-option-row-active"
-      : "picker-option-row";
-    btn.innerHTML = `
-      <span class="rune-name-text text-lg sm:text-base font-bold truncate max-w-full text-center" style="${getRuneColorStyle(sacDrop)}">${entry.name}</span>
-      <span class="text-[11px] text-[#6b7280] font-mono text-center">${entry.pack} • Lvl ${minLvl}–${maxLvl} • <span class="text-[#d1d5db]">1/${formatGameNumber(dropInfo.chance)}</span></span>
-      ${isActive ? '<span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-amber-400">✓</span>' : ""}
-    `;
-    btn.addEventListener("click", () => selectSacrificeRune(runeKey));
-    listEl.appendChild(btn);
+  listEl.innerHTML = "";
+
+  activeKeys.forEach((runeKey) => {
+    listEl.appendChild(buildSacrificePickerRow(runeKey, false));
   });
+
+  if (maxedKeys.length > 0) {
+    const divider = document.createElement("div");
+    divider.className = "sac-maxed-divider";
+    divider.textContent = `Maxed (${maxedKeys.length})`;
+    listEl.appendChild(divider);
+
+    maxedKeys.forEach((runeKey) => {
+      listEl.appendChild(buildSacrificePickerRow(runeKey, true));
+    });
+  }
 }
 
 function openSacrificePicker() {
@@ -2602,6 +2769,12 @@ function closeSacrificePicker() {
   document.body.style.overflow = "";
 }
 
+function clampSacrificeLevelValue(val, minLvl, maxLvl) {
+  const parsed = parseInt(val, 10);
+  if (isNaN(parsed)) return String(val);
+  return String(Math.min(maxLvl, Math.max(minLvl, parsed)));
+}
+
 function applySavedSacrificeLevels(runeKey) {
   const entry = SACRIFICE_RUNE_DATABASE[runeKey];
   if (!entry) return;
@@ -2612,8 +2785,12 @@ function applySavedSacrificeLevels(runeKey) {
   const maxLvl = entry.maxLevel || 100;
   const saved = state.sacrificeLevelsByRune[runeKey];
   if (saved) {
-    if (saved.curr !== undefined) currInput.value = String(saved.curr);
-    if (saved.want !== undefined) wantInput.value = String(saved.want);
+    if (saved.curr !== undefined) {
+      currInput.value = clampSacrificeLevelValue(saved.curr, minLvl, maxLvl);
+    }
+    if (saved.want !== undefined) {
+      wantInput.value = clampSacrificeLevelValue(saved.want, minLvl, maxLvl);
+    }
   } else {
     currInput.value = String(minLvl);
     wantInput.value = String(Math.min(100, maxLvl));
@@ -2621,23 +2798,53 @@ function applySavedSacrificeLevels(runeKey) {
 }
 
 function syncSacrificeMinLevelOnRuneChange(prevRuneKey, nextRuneKey) {
-  const currInput = document.getElementById("sacrificeCurrentLvl");
-  const wantInput = document.getElementById("sacrificeWantedLvl");
-  if (prevRuneKey && currInput && wantInput) {
-    state.sacrificeLevelsByRune[prevRuneKey] = {
-      curr: currInput.value,
-      want: wantInput.value,
-    };
-  }
+  saveCurrentSacrificeInputs(prevRuneKey);
   applySavedSacrificeLevels(nextRuneKey);
   saveSettings();
 }
 
+function setSacrificeActiveControlsVisible(hasActiveRune) {
+  [
+    "sacrificeCurrLvlCard",
+    "sacrificeWantLvlCard",
+    "sacrificeEtaBox",
+    "btnToggleSacrificeMaxed",
+    "sacrificeRuneOddsBadge",
+    "sacrificeLevelCapBadge",
+  ].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle("hidden", !hasActiveRune);
+  });
+  const noticeEl = document.getElementById("sacrificeAllMaxedNotice");
+  if (noticeEl) noticeEl.classList.toggle("hidden", hasActiveRune);
+  if (!hasActiveRune) {
+    const prismWarn = document.getElementById("sacrificePrismWarning");
+    if (prismWarn) prismWarn.classList.add("hidden");
+  }
+}
+
 function updateRuneSacrificeCalculator() {
   if (typeof SACRIFICE_RUNE_DATABASE === "undefined") return;
-  const entry =
-    SACRIFICE_RUNE_DATABASE[state.sacrificeRune] ||
-    SACRIFICE_RUNE_DATABASE["Chronos Core"];
+  const activeKey = ensureActiveSacrificeRune();
+  if (!activeKey) {
+    setSacrificeActiveControlsVisible(false);
+    const headerLabelEl = document.getElementById("sacrificeRuneHeaderLabel");
+    if (headerLabelEl) {
+      headerLabelEl.textContent = "All Maxed";
+      headerLabelEl.className = "text-xs font-mono text-amber-400";
+      headerLabelEl.removeAttribute("style");
+    }
+    const pickerBtnNameEl = document.getElementById("sacrificePickerBtnName");
+    if (pickerBtnNameEl) {
+      pickerBtnNameEl.textContent = "All Maxed";
+      pickerBtnNameEl.className = "truncate font-semibold text-amber-400";
+      pickerBtnNameEl.removeAttribute("style");
+    }
+    return;
+  }
+
+  setSacrificeActiveControlsVisible(true);
+  const entry = SACRIFICE_RUNE_DATABASE[activeKey];
   if (!entry) return;
 
   // Sync current Player Stats inputs to state.rpsProfiles first
@@ -2659,43 +2866,14 @@ function updateRuneSacrificeCalculator() {
   document.getElementById("sacrificeLevelCapBadge").textContent =
     `Lvl ${minAllowed}–${maxAllowed}`;
 
-  // Determine whether this sacrifice rune uses Prism RPS or Normal RPS
-  const sacRpsCategory = getRpsCategory(entry.pack);
+  const { sacRpsCategory, sacPackObj, sacDrop, dropInfo, speed } =
+    getSacrificeDropInfo(entry);
   const isPrismRune = sacRpsCategory === "Prism RPS";
 
   document
     .getElementById("sacrificePrismWarning")
     .classList.toggle("hidden", !isPrismRune);
 
-  // Use Prism RPS from state.rpsProfiles['Prism RPS'] if it's a prism rune, otherwise active Player Stats RPS
-  const sacProfile = state.rpsProfiles[sacRpsCategory] || {
-    bulk: "1",
-    luck: "1",
-    speed: "0.05",
-  };
-  const bulk = BigNumber.max(1, parseBigGameNumber(sacProfile.bulk, 1).floor());
-  const speed = Math.max(
-    MIN_SPEED_SECONDS,
-    parseFloat(sacProfile.speed) || 0.05,
-  );
-  const rawLuck = BigNumber.max(1, parseBigGameNumber(sacProfile.luck, 1));
-  const luck =
-    sacRpsCategory === "Normal RPS" && state.forceLuckOne
-      ? new BigNumber(1)
-      : rawLuck;
-  const activeRps = bulk.div(speed);
-
-  // Resolve the sacrifice rune in RUNE_DATABASE so shared-roll contention,
-  // luck caps, bulk-aware pity, clones, and colors all use the new rune engine
-  const matched = findPackAndDropInDatabase(entry.pack, entry.dropName);
-  const sacPackObj = matched.packObj;
-  const sacDrop = matched.drop || {
-    name: entry.dropName,
-    odds: entry.odds,
-    type: entry.type,
-  };
-
-  const dropInfo = computeRuneChance(sacDrop, luck, sacPackObj, bulk);
   const runeChance = dropInfo.chance;
 
   const sacColorStyle = getRuneColorStyle(sacDrop);
@@ -2730,7 +2908,7 @@ function updateRuneSacrificeCalculator() {
     return;
   }
 
-  // Check if either level exceeds the rune's max possible level (500 for Chronos Core & Oblivion Sigil, 70 for Dragon Shard, 100 for all others)
+  // Check if either level exceeds the rune's max possible level (300 for Chronos Core & Oblivion Sigil, 70 for Dragon Shard, 100 for all others)
   if (rawCurr > maxAllowed || rawWant > maxAllowed) {
     const overLvl = Math.max(rawCurr, rawWant);
     etaTitleEl.textContent = "";
@@ -3058,8 +3236,11 @@ window.addEventListener("DOMContentLoaded", () => {
   if (typeof RUNE_DATABASE !== "undefined") {
     populateRealmAndPackDropdowns();
     if (typeof SACRIFICE_RUNE_DATABASE !== "undefined") {
+      ensureActiveSacrificeRune();
       populateSacrificeRuneDropdown();
-      applySavedSacrificeLevels(state.sacrificeRune);
+      if (state.sacrificeRune) {
+        applySavedSacrificeLevels(state.sacrificeRune);
+      }
     }
 
     // Ensure UI selection matches loaded state
@@ -3198,6 +3379,14 @@ window.addEventListener("DOMContentLoaded", () => {
   const btnOpenSacPicker = document.getElementById("btnOpenSacrificePicker");
   if (btnOpenSacPicker) {
     btnOpenSacPicker.addEventListener("click", openSacrificePicker);
+  }
+  const btnToggleSacMaxed = document.getElementById("btnToggleSacrificeMaxed");
+  if (btnToggleSacMaxed) {
+    btnToggleSacMaxed.addEventListener("click", () => {
+      if (state.sacrificeRune) {
+        setSacrificeRuneMaxed(state.sacrificeRune, true);
+      }
+    });
   }
   const btnCloseSacPicker = document.getElementById("btnCloseSacrificePicker");
   if (btnCloseSacPicker) {

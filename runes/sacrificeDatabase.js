@@ -1,6 +1,6 @@
 // prettier-ignore
 // =========================================================================
-// 2B. RUNE SACRIFICE LEVEL REQUIREMENTS DATABASE (FROM .TXT)
+// 2B. RUNE SACRIFICE LEVEL REQUIREMENTS DATABASE
 // =========================================================================
 
 // Suffix table (index * 3 = power of 10)
@@ -122,7 +122,6 @@ const SACRIFICE_SUFFIX_LOOKUP = (() => {
       map[sfx.toLowerCase()] = idx;
     }
   });
-  // Long-form aliases matching main.js (qdg=10^123, qng=10^153, sxg=10^183, spg=10^213, ocg=10^243, nog=10^273)
   const ones = ["", "u", "d", "t", "qd", "qn", "sx", "sp", "oc", "no"];
   [
     { base: 41, root: "qdg" },
@@ -136,7 +135,6 @@ const SACRIFICE_SUFFIX_LOOKUP = (() => {
       map[p + root] = base + idx;
     });
   });
-  // Common shorthand aliases (e.g., QDE -> QdDe, QVT -> QdVt, QTG -> QdTg)
   map["qde"] = 15;
   map["qvt"] = 25;
   map["qtg"] = 35;
@@ -172,10 +170,7 @@ function parseSacrificeRequirementLog10(value) {
   return Math.log10(num) + tier * 3;
 }
 
-function formatSacrificeRequirementFromLog10(
-  log10Val,
-  uppercaseSuffix = false,
-) {
+function formatSacrificeRequirementFromLog10(log10Val) {
   if (!Number.isFinite(log10Val)) return "0";
   let tier = Math.max(0, Math.floor(log10Val / 3));
   if (tier >= SACRIFICE_SUFFIXES.length) {
@@ -188,117 +183,55 @@ function formatSacrificeRequirementFromLog10(
     scaled /= 1000;
     rounded = Number(scaled.toFixed(3));
   }
-  const suffix = uppercaseSuffix
-    ? SACRIFICE_SUFFIXES[tier].toUpperCase()
-    : SACRIFICE_SUFFIXES[tier];
-  return `${rounded}${suffix}`;
+  return `${rounded}${SACRIFICE_SUFFIXES[tier]}`;
 }
 
 function parseSacrificeLevelIndex(levelInput, minLevel = 0) {
   if (typeof levelInput === "number" && Number.isFinite(levelInput)) {
     return Math.max(minLevel, Math.floor(levelInput));
   }
-  const str = String(levelInput ?? minLevel).trim();
-  // Supports "5", "5 to 6", "lvl 5 to lvl 6", "5-6", "5 -> 6"
-  const match = str.match(/(\d+)/);
+  const match = String(levelInput ?? minLevel)
+    .trim()
+    .match(/(\d+)/);
   return match ? Math.max(minLevel, parseInt(match[1], 10)) : minLevel;
 }
 
-/**
- * Generates the full array of level requirements starting from minLevel (0 or 1).
- * - If minLevel is 0: levels[0] is 0->1, levels[1] is 1->2, ..., levels[5] is 5->6
- * - If minLevel is 1: levels[0] is 1->2, levels[1] is 2->3, ..., levels[4] is 5->6
- *
- * Can be used in two ways:
- * 1) Object config:
- *    "levels": autoLevels({
- *      multiplier: 2.305,
- *      level: "5 to 6",        // or 5 (means lvl 5 to lvl 6)
- *      requirement: "7.971Sx", // requirement for that level step
- *      minLevel: 0,            // 0 (starts at 0->1) or 1 (starts at 1->2)
- *      maxLevel: 100           // optional if maxLevel is set on the rune object
- *    })
- *
- * 2) Shorthand arguments:
- *    "levels": autoLevels(2.305, "5 to 6", "7.971Sx", 100, 0)
- *    // or omit maxLevel/minLevel to use the rune's own minLevel & maxLevel properties:
- *    "levels": autoLevels(2.305, "5 to 6", "7.971Sx")
- */
 function autoLevels(
-  configOrMultiplier,
+  multiplier,
   levelStep,
   requirement,
   maxLevelArg,
   minLevelArg,
 ) {
-  let multiplier,
-    fromLevelRaw,
-    reqRaw,
-    maxLevel,
-    minLevel,
-    uppercaseSuffix = false;
-  let hasExplicitMax = false;
-  let hasExplicitMin = false;
-
-  if (typeof configOrMultiplier === "object" && configOrMultiplier !== null) {
-    multiplier = Number(configOrMultiplier.multiplier);
-    fromLevelRaw =
-      configOrMultiplier.level ??
-      configOrMultiplier.fromLevel ??
-      configOrMultiplier.baseLevel ??
-      configOrMultiplier.refLevel;
-    reqRaw =
-      configOrMultiplier.requirement ??
-      configOrMultiplier.req ??
-      configOrMultiplier.amount ??
-      configOrMultiplier.baseRequirement ??
-      configOrMultiplier.refRequirement;
-    maxLevel = configOrMultiplier.maxLevel;
-    minLevel = configOrMultiplier.minLevel ?? configOrMultiplier.startLevel;
-    uppercaseSuffix = Boolean(configOrMultiplier.uppercaseSuffix);
-    hasExplicitMax = Number.isFinite(maxLevel) && maxLevel > 0;
-    hasExplicitMin = Number.isFinite(minLevel) && minLevel >= 0;
-  } else {
-    multiplier = Number(configOrMultiplier);
-    fromLevelRaw = levelStep;
-    reqRaw = requirement;
-    maxLevel = maxLevelArg;
-    minLevel = minLevelArg;
-    hasExplicitMax = Number.isFinite(maxLevelArg) && maxLevelArg > 0;
-    hasExplicitMin = Number.isFinite(minLevelArg) && minLevelArg >= 0;
-  }
-
-  if (!Number.isFinite(multiplier) || multiplier <= 0) {
+  const mult = Number(multiplier);
+  if (!Number.isFinite(mult) || mult <= 0) {
     throw new Error(`Invalid level multiplier: "${multiplier}"`);
   }
 
-  const resolvedMin = hasExplicitMin ? Math.floor(minLevel) : 0;
-  const resolvedMax = hasExplicitMax ? Math.floor(maxLevel) : 100;
+  const hasExplicitMax = Number.isFinite(maxLevelArg) && maxLevelArg > 0;
+  const hasExplicitMin = Number.isFinite(minLevelArg) && minLevelArg >= 0;
+  const resolvedMin = hasExplicitMin ? Math.floor(minLevelArg) : 0;
+  const resolvedMax = hasExplicitMax ? Math.floor(maxLevelArg) : 100;
   const refLevelIndex = parseSacrificeLevelIndex(
-    fromLevelRaw ?? resolvedMin,
+    levelStep ?? resolvedMin,
     resolvedMin,
   );
-  const refLog10 = parseSacrificeRequirementLog10(reqRaw);
-  const multLog10 = Math.log10(multiplier);
+  const refLog10 = parseSacrificeRequirementLog10(requirement);
+  const multLog10 = Math.log10(mult);
 
   const result = [];
   for (let i = 0; i < resolvedMax; i++) {
-    const currentLvl = resolvedMin + i; // e.g., 0->1 when minLevel=0, or 1->2 when minLevel=1
-    const stepDiff = currentLvl - refLevelIndex;
-    const stepLog10 = refLog10 + stepDiff * multLog10;
+    const stepDiff = resolvedMin + i - refLevelIndex;
     result.push(
-      formatSacrificeRequirementFromLog10(stepLog10, uppercaseSuffix),
+      formatSacrificeRequirementFromLog10(refLog10 + stepDiff * multLog10),
     );
   }
 
-  // Store metadata so if minLevel/maxLevel were omitted in autoLevels(...),
-  // the database initializer automatically applies the rune's minLevel & maxLevel.
   Object.defineProperty(result, "_autoConfig", {
     value: {
-      multiplier,
-      fromLevelRaw,
-      requirement: reqRaw,
-      uppercaseSuffix,
+      multiplier: mult,
+      levelStep,
+      requirement,
       hasExplicitMax,
       hasExplicitMin,
       resolvedMin,
@@ -310,25 +243,7 @@ function autoLevels(
   return result;
 }
 
-// =========================================================================
-// HOW TO DEFINE RUNES (BOTH FORMATS SUPPORTED):
-//
-// Starting Level:
-//   Set "minLevel": 0 (starts at 0 -> 1) or "minLevel": 1 (starts at 1 -> 2).
-//   ("startLevel" is also accepted as an alias for "minLevel".)
-//
-// FORMAT A — Old manual array (still works identically):
-//   "minLevel": 1,
-//   "maxLevel": 100,
-//   "levels": ["1.001Qn", "2.001Qn", ...]
-//
-// FORMAT B — Automatic calculation from a single known level & multiplier:
-//   "minLevel": 0,              // 0 = starts at 0->1 | 1 = starts at 1->2
-//   "maxLevel": 100,
-//   "multiplier": 2.305,
-//   "refLevel": "5 to 6",       // or 5 (means lvl 5 to lvl 6)
-//   "refRequirement": "7.971Sx" // calculates all levels from minLevel up to maxLevel
-// =========================================================================
+// In-game Rune Sacrifice order
 const SACRIFICE_RUNE_DATABASE = {
   "Chronos Core": {
     name: "Chronos Core",
@@ -338,7 +253,7 @@ const SACRIFICE_RUNE_DATABASE = {
     odds: "3.5QnDe",
     type: "NOOBINIAL",
     minLevel: 0,
-    maxLevel: 500,
+    maxLevel: 300,
     levels: autoLevels(2, "0 to 1", "500Qd"),
   },
   "Oblivion Sigil": {
@@ -349,7 +264,7 @@ const SACRIFICE_RUNE_DATABASE = {
     odds: "300QnDe",
     type: "NOOBINIAL",
     minLevel: 0,
-    maxLevel: 500,
+    maxLevel: 300,
     levels: autoLevels(2, "0 to 1", "5Qd"),
   },
   Aetherion: {
@@ -485,6 +400,28 @@ const SACRIFICE_RUNE_DATABASE = {
     minLevel: 0,
     maxLevel: 100,
     levels: autoLevels(2, "0 to 1", "100B"),
+  },
+  "Cosmic Origin": {
+    name: "Cosmic Origin",
+    dropName: "Cosmic Origin",
+    realm: "Realm 1",
+    pack: "Awakend",
+    odds: "10QdTg",
+    type: "NOOBINIAL",
+    minLevel: 0,
+    maxLevel: 100,
+    levels: autoLevels(2.25, "0 to 1", "135Qd"),
+  },
+  "Unstoppable Hacker": {
+    name: "Unstoppable Hacker",
+    dropName: "Unstoppable Hacker",
+    realm: "Realm 1",
+    pack: "Pro Hacker",
+    odds: "500QnTg",
+    type: "NOOBINIAL",
+    minLevel: 0,
+    maxLevel: 100,
+    levels: autoLevels(2.25, "0 to 1", "4.5T"),
   },
   Everfrost: {
     name: "Everfrost",
@@ -719,37 +656,12 @@ const SACRIFICE_RUNE_DATABASE = {
     maxLevel: 100,
     levels: autoLevels(2.25, "0 to 1", "28.125Qn"),
   },
-  "Unstoppable Hacker": {
-    name: "Unstoppable Hacker",
-    dropName: "Unstoppable Hacker",
-    realm: "Realm 1",
-    pack: "Pro Hacker",
-    odds: "500QnTg",
-    type: "NOOBINIAL",
-    minLevel: 0,
-    maxLevel: 100,
-    levels: autoLevels(2.25, "0 to 1", "4.5T"),
-  },
-  "Cosmic Origin": {
-    name: "Cosmic Origin",
-    dropName: "Cosmic Origin",
-    realm: "Realm 1",
-    pack: "Awakend",
-    odds: "10QdTg",
-    type: "NOOBINIAL",
-    minLevel: 0,
-    maxLevel: 100,
-    levels: autoLevels(2.25, "0 to 1", "135Qd"),
-  },
 };
 
 Object.values(SACRIFICE_RUNE_DATABASE).forEach((entry) => {
-  // Normalize starting level (supports "minLevel" or "startLevel", defaults to 1 if omitted)
-  const resolvedMinLevel = entry.minLevel ?? entry.startLevel ?? 1;
+  const resolvedMinLevel = entry.minLevel ?? 0;
   entry.minLevel = resolvedMinLevel;
-  entry.startLevel = resolvedMinLevel;
 
-  // Case 1: "levels": autoLevels(multiplier, "5 to 6", "x") was used without explicit minLevel/maxLevel
   if (Array.isArray(entry.levels) && entry.levels._autoConfig) {
     const cfg = entry.levels._autoConfig;
     const targetMax = cfg.hasExplicitMax
@@ -757,41 +669,13 @@ Object.values(SACRIFICE_RUNE_DATABASE).forEach((entry) => {
       : (entry.maxLevel ?? 100);
     const targetMin = cfg.hasExplicitMin ? cfg.resolvedMin : resolvedMinLevel;
     if (cfg.resolvedMax !== targetMax || cfg.resolvedMin !== targetMin) {
-      entry.levels = autoLevels({
-        multiplier: cfg.multiplier,
-        fromLevel: cfg.fromLevelRaw,
-        requirement: cfg.requirement,
-        maxLevel: targetMax,
-        minLevel: targetMin,
-        uppercaseSuffix: cfg.uppercaseSuffix,
-      });
+      entry.levels = autoLevels(
+        cfg.multiplier,
+        cfg.levelStep,
+        cfg.requirement,
+        targetMax,
+        targetMin,
+      );
     }
-  }
-  // Case 2: Properties set directly on the rune object (multiplier + refRequirement/requirement)
-  else if (
-    (!Array.isArray(entry.levels) || entry.levels.length === 0) &&
-    entry.multiplier != null &&
-    (entry.refRequirement ??
-      entry.requirement ??
-      entry.baseRequirement ??
-      entry.req) != null
-  ) {
-    entry.levels = autoLevels({
-      multiplier: entry.multiplier,
-      fromLevel:
-        entry.refLevel ??
-        entry.level ??
-        entry.fromLevel ??
-        entry.baseLevel ??
-        resolvedMinLevel,
-      requirement:
-        entry.refRequirement ??
-        entry.requirement ??
-        entry.baseRequirement ??
-        entry.req,
-      maxLevel: entry.maxLevel ?? 100,
-      minLevel: resolvedMinLevel,
-      uppercaseSuffix: Boolean(entry.uppercaseSuffix),
-    });
   }
 });
