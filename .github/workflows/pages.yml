@@ -1,5 +1,4 @@
-
-name: Deploy Rune Simulator
+name: Deploy NI Toolkit
 
 on:
   push:
