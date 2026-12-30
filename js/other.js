@@ -213,6 +213,8 @@
         resizeTreeCanvas();
         renderTree();
       });
+    } else {
+      showTreeTooltip(null);
     }
   }
 

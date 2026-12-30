@@ -155,7 +155,13 @@ function syncCurrentInputsToRpsProfile() {
 // =========================================================================
 // LOCALSTORAGE PERSISTENCE FUNCTIONS
 // =========================================================================
-function saveSettings() {
+let _saveSettingsTimer = null;
+
+function flushSaveSettings() {
+  if (_saveSettingsTimer) {
+    clearTimeout(_saveSettingsTimer);
+    _saveSettingsTimer = null;
+  }
   try {
     syncCurrentInputsToRpsProfile();
     const settings = {
@@ -184,6 +190,14 @@ function saveSettings() {
     localStorage.setItem("noob_rune_sim_settings", JSON.stringify(settings));
   } catch (e) {}
 }
+
+function saveSettings() {
+  if (_saveSettingsTimer) clearTimeout(_saveSettingsTimer);
+  _saveSettingsTimer = setTimeout(flushSaveSettings, 120);
+}
+
+window.addEventListener("pagehide", flushSaveSettings);
+window.addEventListener("beforeunload", flushSaveSettings);
 
 function loadSettings() {
   try {
@@ -1450,44 +1464,58 @@ async function fetchWithTimeout(url, options, timeoutMs = 10000) {
   }
 }
 
+const rvInFlightRequests = new Map();
+
 async function fetchCalculatedRuneStats(packName, dropName, level) {
   const lvl = Math.max(1, Math.floor(Number(level) || 1));
   const cacheKey = `${packName}::${dropName}::${lvl}`;
   if (rvStatCache.has(cacheKey)) {
     return rvStatCache.get(cacheKey);
   }
-
-  const base = RUNE_STATS_API.endpoint.replace(/\/+$/, "");
-  const res = await fetchWithTimeout(`${base}/stat`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ pack: packName, rune: dropName, level: lvl }),
-  });
-
-  if (res.status === 429) {
-    throw new Error("Too many requests — slow down a moment.");
-  }
-  if (!res.ok) {
-    throw new Error(`Stats request failed (${res.status})`);
+  if (rvInFlightRequests.has(cacheKey)) {
+    return rvInFlightRequests.get(cacheKey);
   }
 
-  const data = await res.json();
-  const result = {
-    boosts: Array.isArray(data && data.boosts) ? data.boosts : [],
-    colors: (data && data.colors) || {},
-    unsetCapLevel:
-      data &&
-      Number.isFinite(Number(data.unsetCapLevel)) &&
-      Number(data.unsetCapLevel) > 0
-        ? Math.floor(Number(data.unsetCapLevel))
-        : null,
-  };
+  const reqPromise = (async () => {
+    const base = RUNE_STATS_API.endpoint.replace(/\/+$/, "");
+    const res = await fetchWithTimeout(`${base}/stat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pack: packName, rune: dropName, level: lvl }),
+    });
 
-  rvStatCache.set(cacheKey, result);
-  if (result.unsetCapLevel != null) {
-    rvUnsetCapCache.set(`${packName}::${dropName}`, result.unsetCapLevel);
+    if (res.status === 429) {
+      throw new Error("Too many requests — slow down a moment.");
+    }
+    if (!res.ok) {
+      throw new Error(`Stats request failed (${res.status})`);
+    }
+
+    const data = await res.json();
+    const result = {
+      boosts: Array.isArray(data && data.boosts) ? data.boosts : [],
+      colors: (data && data.colors) || {},
+      unsetCapLevel:
+        data &&
+        Number.isFinite(Number(data.unsetCapLevel)) &&
+        Number(data.unsetCapLevel) > 0
+          ? Math.floor(Number(data.unsetCapLevel))
+          : null,
+    };
+
+    rvStatCache.set(cacheKey, result);
+    if (result.unsetCapLevel != null) {
+      rvUnsetCapCache.set(`${packName}::${dropName}`, result.unsetCapLevel);
+    }
+    return result;
+  })();
+
+  rvInFlightRequests.set(cacheKey, reqPromise);
+  try {
+    return await reqPromise;
+  } finally {
+    rvInFlightRequests.delete(cacheKey);
   }
-  return result;
 }
 
 /**
@@ -2697,6 +2725,13 @@ function buildSacrificePickerRow(runeKey, isMaxed) {
 
   row.addEventListener("click", () => selectSacrificeRune(runeKey));
   row.addEventListener("keydown", (e) => {
+    if (
+      e.target &&
+      e.target.closest &&
+      e.target.closest(".sacrifice-maxed-btn")
+    ) {
+      return;
+    }
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
       selectSacrificeRune(runeKey);
@@ -2766,7 +2801,8 @@ function closeSacrificePicker() {
   const modal = document.getElementById("sacrificePickerModal");
   if (!modal) return;
   modal.classList.add("hidden");
-  document.body.style.overflow = "";
+  const anyOpen = Boolean(document.querySelector(".picker-modal:not(.hidden)"));
+  document.body.style.overflow = anyOpen ? "hidden" : "";
 }
 
 function clampSacrificeLevelValue(val, minLvl, maxLvl) {
@@ -3134,7 +3170,7 @@ function renderAll() {
             : "bg-[#181a1f] border-[#282b33]"
         }">
           <div class="flex items-center justify-center gap-1.5 max-w-full">
-            <span class="rune-name-text text-base font-bold truncate text-center" style="${getRuneColorStyle(d.drop)}" title="${d.name}">${d.name}</span>
+            <span class="rune-name-text text-base font-bold truncate text-center" style="${getRuneColorStyle(d.drop)}" title="${escapeHtmlText(d.name)}">${escapeHtmlText(d.name)}</span>
             <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#252830] text-[#d1d5db] shrink-0">+${formatGameNumber(d.count, 0)}</span>
           </div>
           ${milestoneHtml}
@@ -3203,12 +3239,14 @@ function startAutoOpen() {
   const pill = document.getElementById("simStatusPill");
   pill.textContent = "RUNNING";
   pill.className =
-    "text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/40 text-center";
+    "text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/40 text-center sim-status-running";
 
   let remainderBatches = 0;
   state.autoOpenTimer = setInterval(() => {
     const { speed } = getPlayerStats();
-    const batchesThisTick = 0.1 / speed + remainderBatches;
+    const safeSpeed =
+      Number.isFinite(speed) && speed > 0 ? speed : MIN_SPEED_SECONDS;
+    const batchesThisTick = 0.1 / safeSpeed + remainderBatches;
     const wholeBatches = Math.floor(batchesThisTick);
     remainderBatches = batchesThisTick - wholeBatches;
     if (wholeBatches >= 1) {
@@ -5173,15 +5211,20 @@ function initFarmGuideControls() {
       );
     } catch (e) {}
     syncNotationToggleUI();
-    if (typeof updateAll === "function") updateAll();
-    else {
-      if (typeof renderTable === "function") renderTable();
+    if (typeof renderAll === "function") {
+      renderAll();
+    } else {
       if (typeof updateChanceCalculator === "function")
         updateChanceCalculator();
       if (typeof renderPinnedRunes === "function") renderPinnedRunes();
-      if (typeof updateSacrificeCalculator === "function")
-        updateSacrificeCalculator();
+      if (typeof updateRuneSacrificeCalculator === "function")
+        updateRuneSacrificeCalculator();
       if (typeof renderFarmGuide === "function") renderFarmGuide();
+    }
+    const sacModal = document.getElementById("sacrificePickerModal");
+    if (sacModal && !sacModal.classList.contains("hidden")) {
+      const searchEl = document.getElementById("sacrificePickerSearch");
+      renderSacrificePickerList(searchEl ? searchEl.value : "");
     }
   }
   if (btnNotationAbbr) {

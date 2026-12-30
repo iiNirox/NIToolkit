@@ -509,6 +509,8 @@ function formatScientificPair(m, e) {
 }
 
 function formatShortNumber(val, limit = getActiveFormatLimit()) {
+  if (val === null || val === undefined || Number.isNaN(val)) return "0";
+  if (!Number.isFinite(val)) return val < 0 ? "-∞" : "∞";
   if (val === 0) return "0";
   if (val < 0) return "-" + formatShortNumber(-val, limit);
   if (val > 0 && val < 1) {
@@ -545,7 +547,9 @@ function formatShortNumber(val, limit = getActiveFormatLimit()) {
 }
 
 function formatShortLog10(L, limit = getActiveFormatLimit()) {
-  if (L === null || L === undefined || isNaN(L)) return "∞";
+  if (L === null || L === undefined || Number.isNaN(L) || L === Infinity)
+    return "∞";
+  if (L === -Infinity) return "0";
   let e = Math.floor(L);
   let m = parseFloat(Math.pow(10, L - e).toPrecision(12));
   if (m >= 10) {
@@ -791,8 +795,13 @@ function getRuneColorStyle(drop) {
 // - Minor/patch revisions increment based on feature & UI updates.
 const VERSION_HISTORY = [
   {
-    version: "v7.18.0",
+    version: "v7.18.3",
     tag: "Current",
+    changes: ["Major Fixes"],
+  },
+  {
+    version: "v7.18.0",
+    tag: "Update",
     changes: [
       "Added Koi & Zen Prism rune packs in Realm 7",
       "Added 4 new Realm 7 Noobinials",
@@ -1734,15 +1743,22 @@ window.addEventListener("DOMContentLoaded", () => {
       }).join("");
     }
 
+    function syncModalScrollLock() {
+      const anyOpen = Boolean(
+        document.querySelector(".picker-modal:not(.hidden)"),
+      );
+      document.body.style.overflow = anyOpen ? "hidden" : "";
+    }
+
     function openVersionModal() {
       renderVersionHistory();
       modal.classList.remove("hidden");
-      document.body.style.overflow = "hidden";
+      syncModalScrollLock();
     }
 
     function closeVersionModal() {
       modal.classList.add("hidden");
-      document.body.style.overflow = "";
+      syncModalScrollLock();
     }
 
     footerLabel.addEventListener("click", openVersionModal);
@@ -1874,6 +1890,10 @@ window.addEventListener("DOMContentLoaded", () => {
     const btnClose = document.getElementById("btnClosePanelHelp");
     const close = () => {
       if (modal) modal.classList.add("hidden");
+      const anyOpen = Boolean(
+        document.querySelector(".picker-modal:not(.hidden)"),
+      );
+      document.body.style.overflow = anyOpen ? "hidden" : "";
     };
     if (btnClose) btnClose.addEventListener("click", close);
     if (backdrop) backdrop.addEventListener("click", close);
@@ -2034,10 +2054,23 @@ window.addEventListener("DOMContentLoaded", () => {
         const next = document.documentElement.classList.contains("light")
           ? "dark"
           : "light";
-        applyTheme(next);
-        try {
-          localStorage.setItem(THEME_KEY, next);
-        } catch (e) {}
+        const commitTheme = () => {
+          applyTheme(next);
+          try {
+            localStorage.setItem(THEME_KEY, next);
+          } catch (e) {}
+        };
+        const prefersReduced =
+          window.matchMedia &&
+          window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (
+          !prefersReduced &&
+          typeof document.startViewTransition === "function"
+        ) {
+          document.startViewTransition(commitTheme);
+        } else {
+          commitTheme();
+        }
       });
     }
 
@@ -2090,8 +2123,13 @@ function initAutoHideFooter() {
     return window.innerHeight + window.scrollY >= docEl.scrollHeight - 24;
   };
 
+  let footerRaf = 0;
   const syncFooter = () => {
-    footer.classList.toggle("is-visible", hoverActive || isAtBottom());
+    if (footerRaf) return;
+    footerRaf = requestAnimationFrame(() => {
+      footerRaf = 0;
+      footer.classList.toggle("is-visible", hoverActive || isAtBottom());
+    });
   };
 
   window.addEventListener("scroll", syncFooter, { passive: true });

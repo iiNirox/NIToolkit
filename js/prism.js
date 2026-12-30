@@ -163,6 +163,13 @@ window.addEventListener("DOMContentLoaded", () => {
         : nextIdx < prevIdx
           ? "page-enter-left"
           : "page-enter";
+    if (mode !== "rune" && typeof stopAutoOpen === "function") {
+      stopAutoOpen();
+    }
+    if (mode !== "other") {
+      const treeTip = document.getElementById("treeHoverTooltip");
+      if (treeTip) treeTip.classList.add("hidden");
+    }
     window.__activeAppMode = mode;
     const notationToggleEl = document.getElementById("runeNotationToggle");
     if (notationToggleEl) {
@@ -1034,14 +1041,14 @@ window.addEventListener("DOMContentLoaded", () => {
     "prismCalcTimeInput",
     "prismWeekendTimeInput",
   ].forEach((id) => {
-    document
-      .getElementById(id)
-      .addEventListener("input", updatePrismModeCalculators);
+    const el = document.getElementById(id);
+    if (el) el.addEventListener("input", updatePrismModeCalculators);
   });
 
-  document
-    .getElementById("minionMasterCheckbox")
-    .addEventListener("change", updatePrismModeCalculators);
+  const minionMasterEl = document.getElementById("minionMasterCheckbox");
+  if (minionMasterEl) {
+    minionMasterEl.addEventListener("change", updatePrismModeCalculators);
+  }
   const capPackSelListenerEl = document.getElementById("capsulePackSelect");
   if (capPackSelListenerEl) {
     capPackSelListenerEl.addEventListener("change", () => {
@@ -1464,6 +1471,7 @@ window.addEventListener("DOMContentLoaded", () => {
     const prismGain = getCurrentPrismGainForChests();
 
     const listEl = document.getElementById("chestCombinedResultsList");
+    if (!listEl) return;
     if (
       t1 === 0 &&
       t2 === 0 &&
